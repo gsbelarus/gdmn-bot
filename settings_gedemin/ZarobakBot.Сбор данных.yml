@@ -1,22 +1,23 @@
 %YAML 1.1
----
+--- 
 StructureVersion: "1.0"
-Properties:
+Properties: 
   RUID: 1537551605_1913435101
   Name: "ZarobakBot.Сбор данных"
   Caption: "ZarobakBot.Сбор данных"
   Version: "1.0.0.45"
   Optional: False
   Internal: True
-  MD5: DD909FF2806650818844FA3E5A7245AF
-Objects:
-  - Properties:
+  MD5: E254A43610C1B1F59AA67B32A5626C5B
+Objects: 
+  - 
+    Properties: 
       Class: "TgdcFunction"
       RUID: 147160790_1454092899
       AlwaysOverwrite: False
       DontRemove: False
       IncludeSiblings: False
-    Fields:
+    Fields: 
       NAME: "bot_strRepl"
       COMMENT: ~
       EVENT: ~
@@ -25,7 +26,7 @@ Objects:
       INHERITEDRULE: 0
       LANGUAGE: "VBScript"
       LOCALNAME: ~
-      MODIFYDATE: 2020-06-23T14:18:40+03:00
+      MODIFYDATE: 2020-07-10T13:04:24+03:00
       MODULE: "UNKNOWN"
       MODULECODE: "1010001_17 APPLICATION"
       OBJECTNAME: "APPLICATION"
@@ -34,31 +35,32 @@ Objects:
       SHORTCUT: ~
       USEDEBUGINFO: 0
       EDITIONDATE: 2020-05-13T12:32:18+03:00
-      DISPLAYSCRIPT: |
+      DISPLAYSCRIPT: | 
         BOT_STRREPL
-
-      ENTEREDPARAMS: !!binary >
+        
+      ENTEREDPARAMS: !!binary > 
         U0xQUlBSU1QDAAAAU1RSAwAAAFNUUgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABGTlNURkxQUg==
-      SCRIPT: |
+      SCRIPT: | 
         Option Explicit
-
+        
         '  Функция заменяет символы обратного слэша, двойной кавычки
         '  и перевода строки на управляющие команды.
         '
         '  Необходима для записи строки в JSON.
-
+        
         Function bot_strRepl(str)
           bot_strRepl = Trim(Replace(Replace(Replace(Replace(Replace(str, "\", "\\"), """", "\"""), vbCrLf, "\n"), vbTab, "\t"), vbCr, "\n"))
-
+        
         End Function
-
-  - Properties:
+        
+  - 
+    Properties: 
       Class: "TgdcFunction"
       RUID: 1630087190_1913435101
       AlwaysOverwrite: False
       DontRemove: False
       IncludeSiblings: False
-    Fields:
+    Fields: 
       NAME: "bot_GetLastTotalDocPeriod"
       COMMENT: ~
       EVENT: ~
@@ -75,14 +77,14 @@ Objects:
       PUBLICFUNCTION: 1
       SHORTCUT: ~
       USEDEBUGINFO: 0
-      EDITIONDATE: 2024-05-21T18:38:16+03:00
-      DISPLAYSCRIPT: |
+      EDITIONDATE: 2024-05-21T17:20:31+03:00
+      DISPLAYSCRIPT: | 
         BOT_GETLASTTOTALDOCPERIOD
-
-      ENTEREDPARAMS: !!binary >
+        
+      ENTEREDPARAMS: !!binary > 
         U0xQUlBSU1QJAAAAQ09NUEFOWUlECQAAAENPTVBBTllJRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         AABGTlNURkxQUg==
-      SCRIPT: |
+      SCRIPT: | 
         Option Explicit
         Function bot_GetLastTotalDocPeriod(companyId)
           'pDateE - дата окончания последнего итогового
@@ -105,14 +107,15 @@ Objects:
           pDateB = qSelDate.FieldByName("USR$DATEBEGIN").AsDateTime
           bot_GetLastTotalDocPeriod = Array(pDateB, pDateE)
         End Function
-
-  - Properties:
+        
+  - 
+    Properties: 
       Class: "TgdcFunction"
       RUID: 1193785764_1320926323
       AlwaysOverwrite: False
       DontRemove: False
       IncludeSiblings: False
-    Fields:
+    Fields: 
       NAME: "bot_PreparePaySlips"
       COMMENT: ~
       EVENT: ~
@@ -129,12 +132,12 @@ Objects:
       PUBLICFUNCTION: 1
       SHORTCUT: ~
       USEDEBUGINFO: 0
-      EDITIONDATE: 2024-05-21T18:40:28+03:00
-      DISPLAYSCRIPT: |
+      EDITIONDATE: 2026-12-08T19:12:58+03:00
+      DISPLAYSCRIPT: | 
         BOT_PREPAREPAYSLIPS
         BOT_PREPAREPAYSLIP_ROLLBACK
-
-      ENTEREDPARAMS: !!binary >
+        
+      ENTEREDPARAMS: !!binary > 
         U0xQUlBSU1QGAAAAUEVSSU9EBgAAAFBFUklPRAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAABGTlNU
         UFJTVAoAAABDVVNUT01FUklECgAAAENVU1RPTUVSSUQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         Rk5TVFBSU1QJAAAAQ09NUEFOWUlECQAAAENPTVBBTllJRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -142,7 +145,7 @@ Objects:
         AAAAAEZOU1RQUlNUCAAAAElTTUFOVUFMCAAAAElTTUFOVUFMAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         AAAAAEZOU1RQUlNUBQAAAEpTT05TBQAAAEpTT05TAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEZO
         U1RGTFBS
-      SCRIPT: |
+      SCRIPT: | 
         '#include BOT_GETLASTTOTALDOCPERIOD
         Option Explicit
         Function bot_PreparePaySlips(Period, customerId, companyId, isRewrite, isManual, ByRef Jsons)
@@ -153,16 +156,16 @@ Objects:
           if not Transaction.InTransaction then
             Transaction.StartTransaction
           end if
-
+        
           except bot_PreparePaySlipByEmploee_RollBack(Transaction)
-
+        
           'pDateE - дата окончания последнего итогового
           'pDateB - дата начала последнего итогового
           dim pDateB, pDateE, lastTotalDocPeriod
           lastTotalDocPeriod = bot_GetLastTotalDocPeriod(companyId)
           pDateB = lastTotalDocPeriod(0)
           pDateE = lastTotalDocPeriod(1)
-
+        
           if isManual then
             dim qSelCount
             set qSelCount = Creator.GetObject(nil, "TIBSQL", "")
@@ -189,17 +192,17 @@ Objects:
             qSelCount.ParamByName("pDateB").AsDateTime = pDateB
             qSelCount.ParamByName("pDateE").AsDateTime = pDateE
             qSelCount.ExecQuery
-
+        
             dim count
             count = qSelCount.FieldByName("C").AsInteger
-
+        
             dim P : set P = Creator.GetObject(nil, "TgdccProgress", "")
             P.StartWork "ZarobakBot", "Формируем данные..", count, True, True
           end if
-
+        
           Dim b
           If isRewrite Then b = "true" Else b = "false"
-
+        
           'Формируем расчетные листки за период,
           'но сотрудников берем тех, кто работает на дату начала последнего итогового начисления - pDate
           set qSel = Creator.GetObject(nil, "TIBSQL", "")
@@ -454,14 +457,14 @@ Objects:
             " " & _
             "    END " & _
             "END; "
-
+        
           qSel.ParamByName("DB").AsDateTime = Period(0)
           qSel.ParamByName("DE").AsDateTime = Period(1)
           qSel.ParamByName("pDateB").AsDateTime = pDateB
           qSel.ParamByName("pDateE").AsDateTime = pDateE
           qSel.ParamByName("companyId").AsInteger = companyId
           qSel.ExecQuery
-
+        
           dim qSelDep
           set qSelDep = Creator.GetObject(nil, "TIBSQL", "")
           qSelDep.Transaction = Transaction
@@ -625,11 +628,10 @@ Objects:
             "  JSON_SCHEDULE = '[' || JSON_SCHEDULE || ']'; " & _
             "  SUSPEND; " & _
             "END "
-
-
+        
           dim employeeItems, objItem, JsonDept, JsonPos, JsonSalary, EmployeeRuid, JsonPayForm, JsonSchedule
           dim emplkey_prev, hiringdate_prev, nickname_prev
-
+        
           EmployeeRuid = ""
           dim canceled, strData, JsonHourRate
           canceled = false
@@ -652,7 +654,7 @@ Objects:
               if qSelDep.FieldByName("JSON_HOURRATE").AsString <> "" then
                 JsonHourRate = """hourrate"":" & qSelDep.FieldByName("JSON_HOURRATE").AsString & ","
               end if
-
+        
               objItem = "{""emplId"":""" & EmployeeRuid & """," & _
                 """dept"":" & JsonDept & "," & _
                 """pos"":" & JsonPos & "," & _
@@ -662,14 +664,14 @@ Objects:
                 JsonHourRate & _
                 """data"": [" & employeeItems & "]"  & _
                 "}"
-
+        
               Jsons.Add("{""version"":""1.0""," & _
                 """customerId"":""" & customerId & """," & _
                 """rewrite"":" & b & "," & _
                 """objData"":" & objItem & "}")
               employeeItems = ""
             end if
-
+        
             if employeeItems <> "" then employeeItems = employeeItems & ","
             employeeItems = employeeItems & qSel.FieldByName("accdedStr").AsString
             if qSel.FieldByName("paymentStr").AsString <> "" then
@@ -680,7 +682,7 @@ Objects:
             nickname_prev = qSel.FieldByName("NickName").AsString
             qSel.Next
           wend
-
+        
           if EmployeeRuid <> "" then
             if isManual then P.StartStep "Сотрудник: " & qSel.FieldByName("NickName").AsString, 1
             'добавляем запись по сотруднику
@@ -696,7 +698,7 @@ Objects:
             if qSelDep.FieldByName("JSON_HOURRATE").AsString <> "" then
               JsonHourRate = """hourrate"":" & qSelDep.FieldByName("JSON_HOURRATE").AsString & ","
             end if
-
+        
             objItem = "{""emplId"":""" & qSel.FieldByName("EmployeeRuid").AsString & """," & _
               """dept"":" & JsonDept & "," & _
               """pos"":" & JsonPos & "," & _
@@ -706,37 +708,40 @@ Objects:
               JsonHourRate & _
               """data"": [" & employeeItems & "]"  & _
               "}"
-
+        
             Jsons.Add("{""version"":""1.0""," & _
               """customerId"":""" & customerId & """," & _
               """rewrite"":" & b & "," & _
               """objData"":" & objItem & "}")
           end if
-
+        
           if Transaction.InTransaction then
             Transaction.Commit
           end if
-
+        
           if isManual then P.EndWork "Данные по расчетным листкам отправлены на сервер!", False
         End Function
-
+        
         sub bot_PreparePaySlip_RollBack(Transaction)
           if Transaction.InTransaction then
             Transaction.Rollback
           end if
         end sub
-
-    Set:
-      - Table: "RP_ADDITIONALFUNCTION"
-        Items:
-          - ADDFUNCTIONKEY: "1630087190_1913435101 bot_GetLastTotalDocPeriod"
-  - Properties:
+        
+    Set: 
+      - 
+        Table: "RP_ADDITIONALFUNCTION"
+        Items: 
+          - 
+            ADDFUNCTIONKEY: "1630087190_1913435101 bot_GetLastTotalDocPeriod"
+  - 
+    Properties: 
       Class: "TgdcFunction"
       RUID: 1193785027_1320926323
       AlwaysOverwrite: False
       DontRemove: False
       IncludeSiblings: False
-    Fields:
+    Fields: 
       NAME: "bot_PrepareAccDeds"
       COMMENT: ~
       EVENT: ~
@@ -745,7 +750,7 @@ Objects:
       INHERITEDRULE: 0
       LANGUAGE: "VBScript"
       LOCALNAME: ~
-      MODIFYDATE: 2020-07-06T13:32:43+03:00
+      MODIFYDATE: 2020-07-10T13:04:23+03:00
       MODULE: "UNKNOWN"
       MODULECODE: "1010001_17 APPLICATION"
       OBJECTNAME: "APPLICATION"
@@ -754,16 +759,16 @@ Objects:
       SHORTCUT: ~
       USEDEBUGINFO: 0
       EDITIONDATE: 2020-07-06T13:32:43+03:00
-      DISPLAYSCRIPT: |
+      DISPLAYSCRIPT: | 
         BOT_PREPAREACCDEDS
         BOT_PREPAREACCDED_ROLLBACK
-
-      ENTEREDPARAMS: !!binary >
+        
+      ENTEREDPARAMS: !!binary > 
         U0xQUlBSU1QKAAAAQ1VTVE9NRVJJRAoAAABDVVNUT01FUklEAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         AAAAAEZOU1RQUlNUCAAAAElTTUFOVUFMCAAAAElTTUFOVUFMAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         AAAAAEZOU1RQUlNUBAAAAEpTT04EAAAASlNPTgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABGTlNU
         RkxQUg==
-      SCRIPT: |
+      SCRIPT: | 
         '#include BOT_STRREPL
         Option Explicit
         Function bot_prepareAccDeds(customerId, isManual, ByRef Json)
@@ -774,9 +779,9 @@ Objects:
           if not Transaction.InTransaction then
             Transaction.StartTransaction
           end if
-
+        
           except bot_prepareAccDed_RollBack(Transaction)
-
+        
           if isManual then
             dim qSelCount
             set qSelCount = Creator.GetObject(nil, "TIBSQL", "")
@@ -800,14 +805,14 @@ Objects:
               "LEFT JOIN GD_P_GETRUID(d.ID) r ON 1 = 1 " & _
               ") sel "
             qSelCount.ExecQuery
-
+        
             dim count
             count = qSelCount.FieldByName("C").AsInteger
-
+        
             dim P : set P = Creator.GetObject(nil, "TgdccProgress", "")
             P.StartWork "ZarobakBot", "Формируем данные..", count, True, True
           end if
-
+        
           dim qSel
           set qSel = Creator.GetObject(nil, "TIBSQL", "")
           qSel.Transaction = Transaction
@@ -845,7 +850,7 @@ Objects:
             " " & _
             "ORDER BY 1, 2, 3 "
           qSel.ExecQuery
-
+        
           dim canceled, strSortNumber
           canceled = false
           while not qSel.eof and not canceled
@@ -854,65 +859,68 @@ Objects:
               P.StartStep "Вид начисления: " & qSel.FieldByName("name").AsString, 1
             end if
             if Json.Count > 0 then Json.Strings(Json.Count - 1) = Json.Strings(Json.Count - 1) & ","
-
+        
             if qSel.FieldByName("n").AsInteger > 0 then
               strSortNumber = """n"":""" & qSel.FieldByName("n").AsInteger & ""","
             else
               strSortNumber = ""
             end if
-
+        
             Json.Add("""" & qSel.FieldByName("typeId").AsString & """:{" & _
               """type"":""" & bot_strRepl(qSel.FieldByName("category").AsString) & """," & _
               strSortNumber & _
               """name"":{""ru"":{""name"":""" & bot_strRepl(qSel.FieldByName("name").AsString) & """}}}")
             qSel.Next
           wend
-
+        
           if Transaction.InTransaction then
             Transaction.Commit
           end if
-
+        
           if Json.Count > 0 then Json.Strings(Json.Count - 1) = Json.Strings(Json.Count - 1) & ","
-
+        
           if qSel.FieldByName("n").AsInteger > 0 then
             strSortNumber = """n"":""" & qSel.FieldByName("n").AsInteger & ""","
           else
             strSortNumber = ""
           end if
-
+        
           Json.Add("""" & "saldo" & """:{" & _
             """type"":""" & "SALDO" & """," & _
             strSortNumber & _
             """name"":{""ru"":{""name"":""" & "Сальдо" & """}}}")
-
+        
           Json.Text = "{" & _
             """version"":""1.0""," & _
             """customerId"":""" & customerId & """," & _
             """objData"":{" & Json.Text & "}" & _
             "}"
-
+        
           if isManual then
             P.EndWork "Данные по видам начисления отправлены на сервер!", False
           end if
         End Function
-
+        
         sub bot_prepareAccDed_RollBack(Transaction)
           if Transaction.InTransaction then
             Transaction.Rollback
           end if
         end sub
-
-    Set:
-      - Table: "RP_ADDITIONALFUNCTION"
-        Items:
-          - ADDFUNCTIONKEY: "147160790_1454092899 bot_strRepl"
-  - Properties:
+        
+    Set: 
+      - 
+        Table: "RP_ADDITIONALFUNCTION"
+        Items: 
+          - 
+            ADDFUNCTIONKEY: "147160790_1454092899 bot_strRepl"
+  - 
+    Properties: 
       Class: "TgdcFunction"
       RUID: 1437183754_1434991069
       AlwaysOverwrite: False
       DontRemove: False
       IncludeSiblings: False
-    Fields:
+    Fields: 
       NAME: "bot_PrepareEmployees"
       COMMENT: ~
       EVENT: ~
@@ -930,17 +938,17 @@ Objects:
       SHORTCUT: ~
       USEDEBUGINFO: 0
       EDITIONDATE: 2022-09-12T16:27:49+03:00
-      DISPLAYSCRIPT: |
+      DISPLAYSCRIPT: | 
         BOT_PREPAREEMPLOYEES
         BOT_PREPAREEMPLOYEES_ROLLBACK
-
-      ENTEREDPARAMS: !!binary >
+        
+      ENTEREDPARAMS: !!binary > 
         U0xQUlBSU1QKAAAAQ1VTVE9NRVJJRAoAAABDVVNUT01FUklEAAAAAAAAAAAAAAAABQAAAAAAAAAA
         AAAAAEZOU1RQUlNUCQAAAENPTVBBTllJRAkAAABDT01QQU5ZSUQAAAAAAAAAAAAAAAAAAAAAAAAA
         AAAAAAAARk5TVFBSU1QIAAAASVNNQU5VQUwIAAAASVNNQU5VQUwAAAAAAAAAAAAAAAAAAAAAAAAA
         AAAAAAAARk5TVFBSU1QEAAAASlNPTgQAAABKU09OAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEZO
         U1RGTFBS
-      SCRIPT: |
+      SCRIPT: | 
         '#include BOT_GETLASTTOTALDOCPERIOD
         '#include BOT_STRREPL
         Option Explicit
@@ -952,16 +960,16 @@ Objects:
           if not Transaction.InTransaction then
             Transaction.StartTransaction
           end if
-
+        
           except bot_prepareEmployees_RollBack(Transaction)
-
+        
           'pDateE - дата окончания последнего итогового
           'pDateB - дата начала последнего итогового
           dim pDateB, pDateE, lastTotalDocPeriod
           lastTotalDocPeriod = bot_GetLastTotalDocPeriod(companyId)
           pDateB = lastTotalDocPeriod(0)
           pDateE = lastTotalDocPeriod(1)
-
+        
           if isManual then
             dim qSelCount
             set qSelCount = Creator.GetObject(nil, "TIBSQL", "")
@@ -983,14 +991,14 @@ Objects:
             qSelCount.ParamByName("pDateB").AsDateTime = pDateB
             qSelCount.ParamByName("pDateE").AsDateTime = pDateE
             qSelCount.ExecQuery
-
+        
             dim count
             count = qSelCount.FieldByName("C").AsInteger
-
+        
             dim P : set P = Creator.GetObject(nil, "TgdccProgress", "")
             P.StartWork "ZarobakBot", "Формируем данные..", count, True, True
           end if
-
+        
           dim qSel
           set qSel = Creator.GetObject(nil, "TIBSQL", "")
           qSel.Transaction = Transaction
@@ -1012,12 +1020,12 @@ Objects:
             "  AND COALESCE(TRIM(card.USR$PERSONALNUMBER), '') <> '' " & _
             "  AND (w.USR$DATEEND > :pDateB OR w.USR$DATEEND IS NULL) " & _
             "ORDER BY TRIM(card.USR$PERSONALNUMBER), c.EDITIONDATE DESC, p.SURNAME "
-
+        
           qSel.ParamByName("companyId").AsInteger = companyId
           qSel.ParamByName("pDateB").AsDateTime = pDateB
           qSel.ParamByName("pDateE").AsDateTime = pDateE
           qSel.ExecQuery
-
+        
           dim canceled, persNumber
           canceled = false
           persNumber = ""
@@ -1038,38 +1046,42 @@ Objects:
             persNumber = qSel.FieldByName("PERSONALNUMBER").AsString
             qSel.Next
           wend
-
+        
           if Transaction.InTransaction then
             Transaction.Commit
           end if
-
+        
           Json.Text = "{" & _
             """version"":""1.0""," & _
             """customerId"":""" & customerId & """," & _
             """objData"":{" & Json.Text & "}" & _
             "}"
-
+        
           if isManual then P.EndWork "Данные по сотрудникам отправлены на сервер!", False
         End Function
-
+        
         sub bot_prepareEmployees_RollBack(Transaction)
           if Transaction.InTransaction then
             Transaction.Rollback
           end if
         end sub
-
-    Set:
-      - Table: "RP_ADDITIONALFUNCTION"
-        Items:
-          - ADDFUNCTIONKEY: "1630087190_1913435101 bot_GetLastTotalDocPeriod"
-          - ADDFUNCTIONKEY: "147160790_1454092899 bot_strRepl"
-  - Properties:
+        
+    Set: 
+      - 
+        Table: "RP_ADDITIONALFUNCTION"
+        Items: 
+          - 
+            ADDFUNCTIONKEY: "1630087190_1913435101 bot_GetLastTotalDocPeriod"
+          - 
+            ADDFUNCTIONKEY: "147160790_1454092899 bot_strRepl"
+  - 
+    Properties: 
       Class: "TgdcFunction"
       RUID: 1173044672_1450749196
       AlwaysOverwrite: False
       DontRemove: False
       IncludeSiblings: False
-    Fields:
+    Fields: 
       NAME: "bot_PrepareTimeSheets"
       COMMENT: ~
       EVENT: ~
@@ -1078,7 +1090,7 @@ Objects:
       INHERITEDRULE: 0
       LANGUAGE: "VBScript"
       LOCALNAME: ~
-      MODIFYDATE: 2020-07-06T19:54:50+03:00
+      MODIFYDATE: 2020-07-10T13:04:24+03:00
       MODULE: "UNKNOWN"
       MODULECODE: "1010001_17 APPLICATION"
       OBJECTNAME: "APPLICATION"
@@ -1087,18 +1099,18 @@ Objects:
       SHORTCUT: ~
       USEDEBUGINFO: ~
       EDITIONDATE: 2020-07-06T19:54:49+03:00
-      DISPLAYSCRIPT: |
+      DISPLAYSCRIPT: | 
         BOT_PREPARETIMESHEETS
         BOT_PREPARETIMESHEET_ROLLBACK
-
-      ENTEREDPARAMS: !!binary >
+        
+      ENTEREDPARAMS: !!binary > 
         U0xQUlBSU1QGAAAAUEVSSU9EBgAAAFBFUklPRAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAABGTlNU
         UFJTVAoAAABDVVNUT01FUklECgAAAENVU1RPTUVSSUQAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAA
         Rk5TVFBSU1QJAAAAQ09NUEFOWUlECQAAAENPTVBBTllJRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         AABGTlNUUFJTVAkAAABJU1JFV1JJVEUJAAAASVNSRVdSSVRFAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         AAAAAEZOU1RQUlNUBQAAAEpTT05TBQAAAEpTT05TAAAAAAAAAAAAAAAACwAAAAAAAAAAAAAAAEZO
         U1RGTFBS
-      SCRIPT: |
+      SCRIPT: | 
         Option Explicit
         Function bot_PrepareTimeSheets(Period, customerId, companyId, isRewrite, ByRef Jsons)
           dim Creator, Transaction
@@ -1108,9 +1120,9 @@ Objects:
           if not Transaction.InTransaction then
             Transaction.StartTransaction
           end if
-
+        
           except bot_PrepareTimeSheet_RollBack(Transaction)
-
+        
           'pDate - дата окончания последнего итогового
           dim qSelDate, pDate
           set qSelDate = Creator.GetObject(nil, "TIBSQL", "")
@@ -1127,7 +1139,7 @@ Objects:
           pDate = qSelDate.FieldByName("USR$DATEEND").AsDateTime
           Dim b
           If isRewrite Then b = "true" Else b = "false"
-
+        
           dim qSel
           set qSel = Creator.GetObject(nil, "TIBSQL", "")
           qSel.Transaction = Transaction
@@ -1442,14 +1454,13 @@ Objects:
             "    END " & _
             "  END " & _
             "END "
-
-
+        
           qSel.ParamByName("DB").AsDateTime = Period(0)
           qSel.ParamByName("DE").AsDateTime = Period(1)
           qSel.ParamByName("companyId").AsInteger = companyId
           qSel.ParamByName("pDate").AsDateTime = pDate
           qSel.ExecQuery
-
+        
           dim canceled, objItem, emplId, str
           canceled = false
           emplId = ""
@@ -1464,14 +1475,14 @@ Objects:
                 """objData"":" & objItem & "}")
               str = ""
             end if
-
+              
             if str <> "" then str = str & ","
             str = str & qSel.FieldByName("str").AsString
-
+              
             emplId = qSel.FieldByName("EmployeeRuid").AsString
             qSel.Next
           wend
-
+          
           if emplId <> "" then
             objItem = "{""emplId"":""" & qSel.FieldByName("EmployeeRuid").AsString & """," & _
               """data"": [" & str & "]"  & _
@@ -1481,26 +1492,27 @@ Objects:
               """rewrite"":" & b & "," & _
               """objData"":" & objItem & "}")
           end if
-
+        
           if Transaction.InTransaction then
             Transaction.Commit
           end if
-
+        
         End Function
-
+        
         sub bot_PrepareTimeSheet_RollBack(Transaction)
           if Transaction.InTransaction then
             Transaction.Rollback
           end if
         end sub
-
-  - Properties:
+        
+  - 
+    Properties: 
       Class: "TgdcFunction"
       RUID: 1173044915_1450749196
       AlwaysOverwrite: False
       DontRemove: False
       IncludeSiblings: False
-    Fields:
+    Fields: 
       NAME: "bot_PrepareSchedules"
       COMMENT: ~
       EVENT: ~
@@ -1509,7 +1521,7 @@ Objects:
       INHERITEDRULE: 0
       LANGUAGE: "VBScript"
       LOCALNAME: ~
-      MODIFYDATE: 2020-07-07T14:00:44+03:00
+      MODIFYDATE: 2020-07-10T13:04:23+03:00
       MODULE: "UNKNOWN"
       MODULECODE: "1010001_17 APPLICATION"
       OBJECTNAME: "APPLICATION"
@@ -1518,16 +1530,16 @@ Objects:
       SHORTCUT: ~
       USEDEBUGINFO: ~
       EDITIONDATE: 2020-07-07T14:00:44+03:00
-      DISPLAYSCRIPT: |
+      DISPLAYSCRIPT: | 
         BOT_PREPARESCHEDULES
         BOT_PREPARESCHEDULES_ROLLBACK
-
-      ENTEREDPARAMS: !!binary >
+        
+      ENTEREDPARAMS: !!binary > 
         U0xQUlBSU1QKAAAAQ1VTVE9NRVJJRAoAAABDVVNUT01FUklEAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         AAAAAEZOU1RQUlNUCQAAAENPTVBBTllJRAkAAABDT01QQU5ZSUQAAAAAAAAAAAAAAAAAAAAAAAAA
         AAAAAAAARk5TVFBSU1QEAAAASlNPTgQAAABKU09OAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEZO
         U1RGTFBS
-      SCRIPT: |
+      SCRIPT: | 
         '#include BOT_STRREPL
         Option Explicit
         Function bot_PrepareSchedules(customerId, companyId, ByRef Json)
@@ -1538,9 +1550,9 @@ Objects:
           if not Transaction.InTransaction then
             Transaction.StartTransaction
           end if
-
+        
           except bot_prepareSchedules_RollBack(Transaction)
-
+        
           dim qSel
           set qSel = Creator.GetObject(nil, "TIBSQL", "")
           qSel.Transaction = Transaction
@@ -1557,7 +1569,7 @@ Objects:
           'графики не позднее 01.01.2017 года
           qSel.ParamByName("pDate").AsDateTime = DateSerial(2017, 1, 1)
           qSel.ExecQuery
-
+        
           dim name, id, str, objItem
           name = ""
           id = ""
@@ -1569,53 +1581,56 @@ Objects:
                 """data"":[" & str & "]}")
               str = ""
             end if
-
+            
             if str <> "" then str = str & ","
             str = str & qSel.FieldByName("str").AsString
-
+            
             name = qSel.FieldByName("NAME").AsString
             id = qSel.FieldByName("ID").AsString
             qSel.Next
           wend
-
+          
           if name <> "" then
             if Json.Count > 0 then Json.Strings(Json.Count - 1) = Json.Strings(Json.Count - 1) & ","
             Json.Add("""" & qSel.FieldByName("ID").AsString & """:{" & _
               """name"":{""ru"":{""name"":""" & bot_strRepl(qSel.FieldByName("NAME").AsString) & """}}," & _
               """data"":[" & str & "]}")
           end if
-
+        
           if Transaction.InTransaction then
             Transaction.Commit
           end if
-
+          
           Dim b
-
+        
           Json.Text = "{" & _
             """version"":""2.0""," & _
             """customerId"":""" & customerId & """," & _
             """objData"":{" & Json.Text & "}" & _
             "}"
-
+        
         End Function
-
+        
         sub bot_prepareSchedules_RollBack(Transaction)
           if Transaction.InTransaction then
             Transaction.Rollback
           end if
         end sub
-
-    Set:
-      - Table: "RP_ADDITIONALFUNCTION"
-        Items:
-          - ADDFUNCTIONKEY: "147160790_1454092899 bot_strRepl"
-  - Properties:
+        
+    Set: 
+      - 
+        Table: "RP_ADDITIONALFUNCTION"
+        Items: 
+          - 
+            ADDFUNCTIONKEY: "147160790_1454092899 bot_strRepl"
+  - 
+    Properties: 
       Class: "TgdcFunction"
       RUID: 1173098158_1450749196
       AlwaysOverwrite: False
       DontRemove: False
       IncludeSiblings: False
-    Fields:
+    Fields: 
       NAME: "bot_prepareMenu"
       COMMENT: ~
       EVENT: ~
@@ -1633,16 +1648,16 @@ Objects:
       SHORTCUT: ~
       USEDEBUGINFO: ~
       EDITIONDATE: 2020-08-03T18:30:20+03:00
-      DISPLAYSCRIPT: |
+      DISPLAYSCRIPT: | 
         BOT_PREPAREMENU
         BOT_PREPAREMENU_ROLLBACK
-
-      ENTEREDPARAMS: !!binary >
+        
+      ENTEREDPARAMS: !!binary > 
         U0xQUlBSU1QKAAAAQ1VTVE9NRVJJRAoAAABDVVNUT01FUklEAAAAAAAAAAAAAAAABQAAAAAAAAAA
         AAAAAEZOU1RQUlNUCQAAAENPTVBBTllJRAkAAABDT01QQU5ZSUQAAAAAAAAAAAAAAAAAAAAAAAAA
         AAAAAAAARk5TVFBSU1QFAAAAUERBVEUFAAAAUERBVEUAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAA
         Rk5TVFBSU1QEAAAASlNPTgQAAABKU09OAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAEZOU1RGTFBS
-      SCRIPT: |
+      SCRIPT: | 
         '#include BOT_STRREPL
         Option Explicit
         Function bot_prepareMenu(customerId, companyId, pDate, ByRef Json)
@@ -1653,9 +1668,9 @@ Objects:
           if not Transaction.InTransaction then
             Transaction.StartTransaction
           end if
-
+        
           except bot_prepareMenu_RollBack(Transaction)
-
+          
           dim gdcConst, isSortByNumber, strSel
           set gdcConst = Creator.GetObject(null, "TgdcConst", "")
           'Константа ZarobakBot. Сортировка меню столовой
@@ -1667,7 +1682,7 @@ Objects:
           else
             strSel = " coalesce(gg.alias, -1) as n, "
           end if
-
+        
           dim qSel
           set qSel = Creator.GetObject(nil, "TIBSQL", "")
           qSel.Transaction = Transaction
@@ -1702,7 +1717,7 @@ Objects:
           qSel.ParamByName("companyId").AsInteger = companyId
           qSel.ParamByName("pDate").AsDateTime = pDate
           qSel.ExecQuery
-
+        
           dim  name, str, groupname, strgroup, n, id
           name = ""
           groupname = ""
@@ -1731,33 +1746,35 @@ Objects:
             id = qSel.FieldByName("menuid").AsString
             qSel.Next
           wend
-
+        
           if (name <> "") then
             if Json.Count > 0 then Json.Strings(Json.Count - 1) = Json.Strings(Json.Count - 1) & ","
             Json.Add("{""id"":""" & id & """," & _
               """name"": {""ru"":"""  & bot_strRepl(name) & """}," & _
               """data"":[" & strgroup & "]}")
           end if
-
+        
           Json.Text = "{" & _
             """version"":""2.0""," & _
             """customerId"":""" & customerId & """," & _
             """date"":""" & Year(pDate) & "." & Right("0" & Month(pDate), 2) & "." & Right("0" & Day(pDate), 2) & """," & _
             """objData"":[" & Json.Text & "]" & _
             "}"
-
+        
           if Transaction.InTransaction then
             Transaction.Commit
           end if
         End Function
-
+        
         sub bot_prepareMenu_RollBack(Transaction)
           if Transaction.InTransaction then
             Transaction.Rollback
           end if
         end sub
-
-    Set:
-      - Table: "RP_ADDITIONALFUNCTION"
-        Items:
-          - ADDFUNCTIONKEY: "147160790_1454092899 bot_strRepl"
+        
+    Set: 
+      - 
+        Table: "RP_ADDITIONALFUNCTION"
+        Items: 
+          - 
+            ADDFUNCTIONKEY: "147160790_1454092899 bot_strRepl"
