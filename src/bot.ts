@@ -1452,6 +1452,7 @@ export class Bot {
       accrual: [],
       tax_deduction: [],
       privilage: [],
+      payments: [],
       saldo: []
     } as IPayslipData;
 
@@ -1460,7 +1461,7 @@ export class Bot {
       const valueDB = str2Date(value.db);
       const valueDE = str2Date(value.de);
       if (isGrOrEq(valueDB, db) && isLs(valueDE, de)) {
-        const { det, s, typeId } = value;
+        const { det, paymentDate, s, typeId } = value;
 
         if (!accDedObj[typeId]) {
           if (typeId === 'saldo') {
@@ -1473,6 +1474,11 @@ export class Bot {
         }
 
         const { name, type } = accDedObj[typeId];
+        if (paymentDate !== undefined) {
+          data.payments.push({ name, date: paymentDate, s });
+          continue;
+        }
+
         const n = accDedObj[typeId].n ?? 10000;
 
         switch (type) {
@@ -1512,7 +1518,7 @@ export class Bot {
   };
 
   private _calcPayslipByRate(data: IPayslipData, rate: number) {
-    const { saldo, tax, advance, deduction, accrual, tax_deduction, privilage, salary, hourrate, ...rest } = data;
+    const { saldo, tax, advance, deduction, accrual, tax_deduction, privilage, payments, salary, hourrate, ...rest } = data;
     return {
       ...rest,
       saldo: saldo && saldo.map( i => ({ ...i, s: i.s / rate }) ),
@@ -1522,6 +1528,7 @@ export class Bot {
       accrual: accrual && accrual.map( i => ({ ...i, s: i.s / rate }) ),
       tax_deduction: tax_deduction && tax_deduction.map( i => ({ ...i, s: i.s / rate }) ),
       privilage: privilage && privilage.map( i => ({ ...i, s: i.s / rate }) ),
+      payments: payments.map( i => ({ ...i, s: i.s / rate }) ),
       salary: salary && salary / rate,
       hourrate: hourrate && hourrate / rate
     }
@@ -1613,6 +1620,12 @@ export class Bot {
     const strTaxes: Template = getItemTemplate(data.tax, lng);
     const strTaxDeds: Template = getItemTemplate(data.tax_deduction, lng);
     const strPrivilages: Template = getItemTemplate(data.privilage, lng);
+    const strPayments: Template = data.payments
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map(({ name, date, s }) => {
+        const paymentDate = date ? ` [${date.split('.').reverse().join('.')}]` : '';
+        return [`${getLName(name, [lng])}${paymentDate}:`, s];
+      });
 
     return [
       stringResources.payslipTitle,
@@ -1643,7 +1656,9 @@ export class Bot {
       taxes ? '=' : '',
       saldo ? '=' : '',
       [saldo > 0 ? stringResources.payslipPayrollDetail : stringResources.payslipPayrollDebtDetail, Math.abs(saldo)],
-      saldo ? '=' : '',
+      saldo || strPayments.length ? '=' : '',
+      ...strPayments,
+      strPayments.length ? '=' : '',
       [stringResources.payslipTaxDeduction, taxDeds],
       taxDeds ? '=' : '',
       ...strTaxDeds,
@@ -1682,91 +1697,47 @@ export class Bot {
        */
       const fullWidth = lLabel + lValue;
 
-      const splitLong = (s: string, withSum = true) => {
-        // у нас может получиться длинная строка, которая не влазит на экран
-        // будем переносить ее, "откусывая сначала"
+      const splitLong = (label: string, amount: string) => {
+        const amountWidth = Math.max(lValue, amount.length + 1);
+        const fitsWithLabel = amountWidth < fullWidth;
+        const labelWidth = fitsWithLabel ? fullWidth - amountWidth : lLabel;
+        const formatLine = (line: string) => line.padEnd(labelWidth) + amount.padStart(amountWidth);
 
-        if (s.length <= fullWidth) {
-          return s;
+        if (fitsWithLabel && label.length <= labelWidth) {
+          return formatLine(label);
         }
 
-        const res: string[][] = [];
-
-        // разобьем на слова, учтем возможность наличия двойных пробелов
-        // слова длиннее lLabel разобьем на части
-        let tokens = s
-          .split(' ')
-          .map( c => c.trim() )
-          .filter( c => c )
-          .flatMap( c => {
-            if (c.length <= lLabel) {
-              return c;
+        const lines: string[] = [];
+        let line = '';
+        for (const word of label.match(/\S+/g) ?? []) {
+          for (let offset = 0; offset < word.length; offset += labelWidth) {
+            const part = word.slice(offset, offset + labelWidth);
+            const candidate = line ? `${line} ${part}` : part;
+            if (candidate.length > labelWidth) {
+              lines.push(line);
+              line = part;
             } else {
-              const arr: string[] = [];
-              let l = c;
-              while (l.length > lLabel) {
-                arr.push(l.slice(0, lLabel));
-                l = l.slice(lLabel);
-              }
-              return arr;
-            }
-          });
-
-        while (tokens.length) {
-          let i = 0;
-          let l = 0;
-
-          // только одну сумму не будем оставлять на одной строке
-          while (i < tokens.length) {
-            if (l + tokens[i].length <= lLabel) {
-              l += tokens[i].length;
-              i++;
-            } else {
-              break;
+              line = candidate;
             }
           }
-
-          res.push(tokens.slice(0, i));
-          tokens = tokens.slice(i);
         }
 
-        if (withSum) {
-          let last = res.length - 1;
-
-          // оставлять просто одну сумму в последней строке нельзя
-          if (res[last].length === 1 && res.length > 1) {
-            // если в предпоследней строке более одного слова, то последнее
-            // перенесем в последнюю строку
-            if (res[last - 1].length > 1) {
-              res[last] = [res[last - 1][res[last - 1].length - 1], ...res[last]];
-              res[last - 1].length = res[last - 1].length - 1;
-            } else {
-              res[last - 1] = [...res[last - 1], ...res[last]];
-              res.length = res.length - 1;
-              last--;
-            }
-          }
-
-          return res.map( (l, idx) => {
-            if (idx === last) {
-              const line = [...l];
-              const sum = line[l.length - 1];
-              line.length = line.length - 1;
-              return `${line.join(' ').padEnd(lLabel)}${sum.padStart(lValue)}`
-            } else {
-              return l.join(' ');
-            }
-          }).join('\n');
+        if (fitsWithLabel) {
+          lines.push(formatLine(line));
         } else {
-          return res.map( l => l.join(' ') ).join('\n');
+          if (line) {
+            lines.push(line);
+          }
+          lines.push(amount.padStart(fullWidth));
         }
-      }
+        return lines.join('\n');
+      };
 
       return template.filter( (t, xid) => t && !(t === '=' && template[xid + 1] === '=') && (!Array.isArray(t) || t[1] !== undefined) )
         .map(t => Array.isArray(t) && t.length === 3
           ? type === 'COMPARE' ?  `${format(t[0]).padStart(lCol)}${format(t[1]).padStart(lCol)}${format(t[2]).padStart(lCol)}` : `${format2(t[0]).padStart(lCol)}${format2(t[1]).padStart(lCol)}${format2(t[2]).padStart(lCol)}`
           : Array.isArray(t) && t.length === 2
-          ? splitLong(`${translate(t[0]).padEnd(lLabel)}${type === 'COMPARE' ? format(t[1]!).padStart(lValue) : format2(t[1]!).padStart(lValue)}`)
+          ? splitLong(translate(t[0]), type === 'COMPARE' ? format(t[1]!) : format2(t[1]!))
           : t === '='
           ? '='.padEnd(fullWidth, '=')
           : translate(t!))
@@ -1819,6 +1790,7 @@ export class Bot {
                 arr.push(l.slice(0, lLabel));
                 l = l.slice(lLabel);
               }
+              arr.push(l);
               return arr;
             }
           });

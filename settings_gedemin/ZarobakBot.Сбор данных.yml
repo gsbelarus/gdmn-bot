@@ -213,7 +213,8 @@ Objects:
             "  EmployeeKey     dforeignkey,      " & _
             "  EmployeeRuid    VARCHAR(40), " & _
             "  NickName        VARCHAR(160), " & _
-            "  accdedStr       VARCHAR(10000) " & _
+            "  accdedStr       VARCHAR(10000), " & _
+            "  paymentStr      VARCHAR(10000) CHARACTER SET ASCII " & _
             "  ) " & _
             "AS " & _
             "  DECLARE TotalDocKey         dintkey; " & _
@@ -235,6 +236,8 @@ Objects:
             "  DECLARE code                VARCHAR(8); " & _
             "  DECLARE DBJson              VARCHAR(20); " & _
             "  DECLARE DEJson              VARCHAR(20); " & _
+            "  DECLARE PayDate             DATE; " & _
+            "  DECLARE PayDateJson         VARCHAR(20); " & _
             "BEGIN " & _
             "  FOR " & _
             "    SELECT " & _
@@ -270,6 +273,7 @@ Objects:
             "      CurMonth = EXTRACT(MONTH FROM OnDateBegin); " & _
             "      CurYear = EXTRACT(YEAR FROM OnDateBegin); " & _
             "      accdedStr = ''; " & _
+            "      paymentStr = ''; " & _
             "      DBJson = EXTRACT(YEAR FROM OnDateBegin) || '.' || RIGHT('0' || EXTRACT(MONTH FROM OnDateBegin), 2) || '.' || RIGHT('0' || EXTRACT(DAY FROM OnDateBegin), 2); " & _
             "      DEJson = EXTRACT(YEAR FROM OnDateEnd) || '.' || RIGHT('0' || EXTRACT(MONTH FROM OnDateEnd), 2) || '.' || RIGHT('0' || EXTRACT(DAY FROM OnDateEnd), 2); " & _
             "      FOR " & _
@@ -424,6 +428,30 @@ Objects:
             "            '"",""db"":""' || DBJson || " & _
             "            '"",""de"":""' || DEJson || " & _
             "            '"",""s"":' || S || '}'; " & _
+            " " & _
+            "      /* Каждая ведомость выдачи остается отдельной строкой */ " & _
+            "      FOR " & _
+            "        SELECT CAST(r.XID AS VARCHAR(14)) || '_' || CAST(r.DBID AS VARCHAR(14)), " & _
+            "          calc.USR$PAYDATE, SUM(line.USR$SUMMA) " & _
+            "        FROM USR$WG_SALARYPAY calc " & _
+            "        JOIN USR$WG_SALARYPAYLINE line ON line.MASTERKEY = calc.DOCUMENTKEY " & _
+            "        JOIN USR$WG_FEETYPE ft ON ft.ID = calc.USR$FEETYPEKEY " & _
+            "        LEFT JOIN GD_P_GETRUID(ft.ID) r ON 1 = 1 " & _
+            "        WHERE calc.USR$TOTALDOCKEY = :TotalDocKey " & _
+            "          AND line.USR$EMPLKEY = :EmployeeKey " & _
+            "          AND ft.ID IN (147469505, 1820495737) " & _
+            "          AND line.USR$SUMMA <> 0 " & _
+            "        GROUP BY 1, 2, calc.DOCUMENTKEY, ft.USR$NAME " & _
+            "        ORDER BY calc.USR$PAYDATE, ft.USR$NAME, calc.DOCUMENTKEY " & _
+            "        INTO :typeId, :PayDate, :S " & _
+            "      DO " & _
+            "      BEGIN " & _
+            "        PayDateJson = COALESCE(EXTRACT(YEAR FROM PayDate) || '.' || RIGHT('0' || EXTRACT(MONTH FROM PayDate), 2) || '.' || RIGHT('0' || EXTRACT(DAY FROM PayDate), 2), ''); " & _
+            "        IF (paymentStr <> '') THEN paymentStr = paymentStr || ','; " & _
+            "        paymentStr = paymentStr || '{""typeId"":""' || typeId || " & _
+            "          '"",""db"":""' || DBJson || '"",""de"":""' || DEJson || " & _
+            "          '"",""paymentDate"":""' || PayDateJson || '"",""s"":' || S || '}'; " & _
+            "      END " & _
             " " & _
             "      IF (accdedStr <> '') THEN SUSPEND; " & _
             " " & _
@@ -647,6 +675,9 @@ Objects:
         
             if employeeItems <> "" then employeeItems = employeeItems & ","
             employeeItems = employeeItems & qSel.FieldByName("accdedStr").AsString
+            if qSel.FieldByName("paymentStr").AsString <> "" then
+              employeeItems = employeeItems & "," & qSel.FieldByName("paymentStr").AsString
+            end if
             EmployeeRuid = qSel.FieldByName("EmployeeRuid").AsString
             emplkey_prev = qSel.FieldByName("EmployeeKey").AsInteger
             nickname_prev = qSel.FieldByName("NickName").AsString
