@@ -176,6 +176,7 @@ export interface IPayslip {
     de: Date;
     s: number;
     det?: IDet;
+    paymentDate?: string;
   }[];
   dismissalDate?: Date;
 };
@@ -201,6 +202,7 @@ export interface IPayslipData {
   accrual: IPayslipItem[],
   tax_deduction: IPayslipItem[],
   privilage: IPayslipItem[],
+  payments: { name: LName; date: string; s: number }[];
   salary?: number;
   hourrate?: number;
   rate?: number;
